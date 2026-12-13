@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한기평 기업가치·인증 무료진단 리포트 생성기</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin:0; font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR',sans-serif; color:#1d2433; background:#e6eaf0; font-size:12px; line-height:1.55; }
+h1,h2,h3,h4 { margin:0; }
+.toolbar { position:sticky; top:0; z-index:10; background:#12305b; color:#fff; padding:10px 16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.toolbar b { margin-right:auto; font-size:14px; }
+.toolbar button, .toolbar label.btn { background:#fff; color:#12305b; border:0; border-radius:6px; padding:7px 12px; font-weight:700; cursor:pointer; font-size:12px; font-family:inherit; }
+.toolbar button.primary { background:#f2b632; color:#12305b; }
+.layout { display:flex; gap:16px; padding:16px; align-items:flex-start; }
+.editor { width:430px; flex:none; background:#fff; border-radius:10px; padding:14px; position:sticky; top:62px; max-height:calc(100vh - 80px); overflow:auto; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+.editor h3 { font-size:13px; color:#12305b; margin:14px 0 6px; border-bottom:2px solid #12305b; padding-bottom:3px; }
+.editor h3:first-child { margin-top:0; }
+.fld { display:flex; align-items:center; gap:6px; margin:4px 0; }
+.fld > span { width:150px; flex:none; color:#47506a; font-size:11.5px; }
+.fld input, .fld select, .fld textarea { flex:1; min-width:0; padding:4px 6px; border:1px solid #c9d0dc; border-radius:4px; font-family:inherit; font-size:12px; }
+.fld textarea { height:70px; }
+.fld input[type=checkbox] { flex:none; width:16px; height:16px; }
+table.yr { width:100%; border-collapse:collapse; font-size:11.5px; }
+table.yr th { background:#eef2f8; font-weight:600; padding:3px; }
+table.yr td { padding:2px; }
+table.yr td:first-child { color:#47506a; white-space:nowrap; padding-right:4px; }
+table.yr input { width:100%; padding:3px 4px; border:1px solid #c9d0dc; border-radius:3px; text-align:right; font-family:inherit; font-size:11.5px; }
+.hint { color:#7a8296; font-size:11px; margin:4px 0; }
+.pages { flex:1; display:flex; flex-direction:column; align-items:center; }
+
+/* ---------- report ---------- */
+.page { font-size:13px; width:210mm; height:297mm; background:#fff; padding:15mm 15mm 18mm; margin:0 0 14px; position:relative; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.12); page-break-after:always; break-after:page; }
+.page:last-child { page-break-after:auto; break-after:auto; }
+.ph { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #12305b; padding-bottom:6px; margin-bottom:12px; }
+.ph .sec { font-size:10.5px; color:#b07d00; font-weight:700; letter-spacing:.5px; }
+.ph h2 { font-size:19px; color:#12305b; }
+.ph .co { font-size:10.5px; color:#6b7385; text-align:right; }
+.pf { position:absolute; left:15mm; right:15mm; bottom:8mm; border-top:1px solid #d9dee8; padding-top:4px; display:flex; justify-content:space-between; font-size:8.5px; color:#8a92a5; }
+h3.t { font-size:13.5px; color:#12305b; margin:12px 0 6px; padding-left:8px; border-left:4px solid #f2b632; }
+p { margin:4px 0; }
+.muted { color:#6b7385; }
+.small { font-size:10.5px; }
+table.r { width:100%; border-collapse:collapse; font-size:12px; margin:4px 0 6px; }
+table.r th { background:#12305b; color:#fff; font-weight:600; padding:5px 6px; text-align:center; }
+table.r td { border-bottom:1px solid #e1e5ee; padding:5px 6px; }
+table.r td.n { text-align:right; font-variant-numeric:tabular-nums; }
+table.r td.c { text-align:center; }
+table.r tr.hl td { background:#fff8e6; font-weight:700; }
+table.r td.l { color:#47506a; background:#f6f8fb; white-space:nowrap; }
+.kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:6px 0; }
+.kpi { background:#f4f6fa; border-radius:8px; padding:9px 10px; }
+.kpi .k { font-size:10px; color:#6b7385; }
+.kpi .v { font-size:19px; font-weight:800; color:#12305b; line-height:1.25; }
+.kpi .s { font-size:9.5px; color:#6b7385; }
+.sig { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:10px; font-size:10.5px; font-weight:700; color:#fff; white-space:nowrap; }
+.sig.green { background:#1e9e5a; } .sig.yellow { background:#e09b00; } .sig.red { background:#d64545; } .sig.blue { background:#2f6fd0; } .sig.gray { background:#8a92a5; }
+.certs { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:6px 0; }
+.cert { border:1px solid #e1e5ee; border-radius:8px; padding:8px 6px; text-align:center; }
+.cert .nm { font-weight:700; font-size:11.5px; margin-bottom:5px; color:#12305b; }
+.cert .lb { font-size:9.5px; color:#47506a; margin-top:5px; line-height:1.35; }
+.issue { display:flex; gap:10px; border:1px solid #e1e5ee; border-radius:8px; padding:8px 10px; margin:6px 0; }
+.issue .no { flex:none; width:26px; height:26px; border-radius:50%; background:#12305b; color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; }
+.issue h4 { font-size:12.5px; color:#12305b; margin-bottom:2px; }
+.box { background:#f4f6fa; border-radius:8px; padding:10px 12px; margin:6px 0; }
+.box.gold { background:#fff8e6; border:1px solid #f2d58a; }
+.box.navy { background:#12305b; color:#fff; }
+.chk { list-style:none; padding:0; margin:4px 0; }
+.chk li { padding:3px 0 3px 22px; position:relative; border-bottom:1px dashed #e1e5ee; }
+.chk li:before { position:absolute; left:2px; top:3px; font-weight:800; }
+.chk li.ok:before { content:'✔'; color:#1e9e5a; }
+.chk li.no:before { content:'✖'; color:#d64545; }
+.chk li.na:before { content:'–'; color:#8a92a5; }
+.chk li.wa:before { content:'!'; color:#e09b00; left:6px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.certblock { border:1px solid #e1e5ee; border-radius:10px; padding:10px 12px; margin:8px 0; }
+.certblock .hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+.certblock .hd h4 { font-size:14px; color:#12305b; }
+.plan { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.plan .col { border-radius:8px; border:1px solid #e1e5ee; overflow:hidden; }
+.plan .col h4 { background:#12305b; color:#fff; padding:6px 10px; font-size:12px; }
+.plan .col ul { margin:0; padding:8px 10px 8px 24px; }
+.plan .col li { margin:3px 0; }
+.legend { font-size:9.5px; color:#6b7385; }
+/* cover */
+.cover { padding:0; background:#12305b; color:#fff; }
+.cover .in { padding:28mm 20mm; height:100%; display:flex; flex-direction:column; }
+.cover .brand { font-size:13px; letter-spacing:2px; color:#f2b632; font-weight:700; }
+.cover h1 { font-size:34px; line-height:1.3; margin-top:30mm; }
+.cover .sub { font-size:14px; color:#c9d4e8; margin-top:6mm; }
+.cover .co { margin-top:auto; border-top:1px solid rgba(255,255,255,.3); padding-top:8mm; }
+.cover .co .nm { font-size:24px; font-weight:800; }
+.cover .co .meta { font-size:12px; color:#c9d4e8; margin-top:2mm; }
+.cover .disc { font-size:9px; color:#9fb0cc; margin-top:8mm; line-height:1.5; }
+.cover .band { position:absolute; right:20mm; top:0; width:3mm; height:62mm; background:#f2b632; }
+.cover .items { margin-top:14mm; display:flex; flex-wrap:wrap; gap:6px; max-width:150mm; }
+.cover .items span { border:1px solid rgba(255,255,255,.35); border-radius:14px; padding:4px 12px; font-size:12px; color:#e6ecf6; }
+@media print {
+  body { background:#fff; }
+  .no-print { display:none !important; }
+  .layout { padding:0; display:block; }
+  .pages { display:block; }
+  .page { margin:0; box-shadow:none; }
+}
+body.print .no-print { display:none !important; }
+body.print .layout { padding:0; display:block; }
+body.print .page { margin:0 auto; box-shadow:none; }
+</style>
+</head>
+<body>
+<div class="toolbar no-print">
+  <b>한기평 기업가치·인증 무료진단 리포트 생성기</b>
+  <button onclick="loadSample()">샘플 불러오기</button>
+  <button onclick="newBlank()">새로 작성</button>
+  <button onclick="exportJSON()">입력값 저장(JSON)</button>
+  <label class="btn">입력값 불러오기<input type="file" accept=".json" style="display:none" onchange="importJSON(this)"></label>
+  <button class="primary" onclick="window.print()">PDF로 저장 / 인쇄</button>
+</div>
+<div class="layout">
+  <div class="editor no-print" id="editor"></div>
+  <div class="pages" id="report"></div>
+</div>
+
+<script>
+/* ============ 기준 데이터 (출처는 리포트 마지막 장에 표기) ============ */
+// 2026년도 중소기업 정책자금 융자계획 변경공고(중기부, 2026-11-24) 별표5 업종별 융자제한 부채비율
+const IND = [
+ ['A01','농업',188.0,500.0],['A03','어업',212.7,500.0],['B','광업',199.3,500.0],['C','제조업(일반)',113.4,340.2],
+ ['C10','식료품 제조',148.1,444.3],['C11','음료 제조',129.2,387.6],['C13','섬유제품 제조',118.5,355.5],['C14','의복·액세서리 제조',118.3,354.9],
+ ['C15','가죽·가방·신발 제조',109.9,329.7],['C16','목재·나무제품 제조',147.4,442.2],['C17','펄프·종이 제조',114.9,344.7],['C18','인쇄·기록매체 복제',116.9,350.7],
+ ['C19','코크스·석유정제품',94.4,283.2],['C20','화학물질·화학제품',98.6,295.8],['C21','의료용 물질·의약품',71.9,215.7],['C22','고무·플라스틱제품',110.6,331.8],
+ ['C23','비금속 광물제품',92.7,278.1],['C24','1차 금속',121.3,363.9],['C25','금속가공제품',121.3,363.9],['C26','전자부품·컴퓨터·통신장비',93.6,280.8],
+ ['C27','의료·정밀·광학기기',94.4,283.2],['C28','전기장비',103.6,310.8],['C29','기타 기계 및 장비',109.3,327.9],['C30','자동차 및 트레일러',146.3,438.9],
+ ['C31','기타 운송장비',196.8,500.0],['C32','가구',161.3,483.9],['C33','기타 제품 제조',116.6,349.8],['C34','산업용 기계 수리',176.8,500.0],
+ ['D35','전기·가스·증기 공급',368.3,500.0],['E','하수·폐기물·환경복원',106.0,318.0],['F','건설업',109.7,329.1],['G','도매 및 소매업',131.0,393.0],
+ ['H','운수 및 창고업',170.1,500.0],['I','숙박 및 음식점업',350.3,500.0],['J','정보통신업',141.9,425.7],['L','부동산업',424.3,500.0],
+ ['M','전문·과학·기술 서비스업',142.6,427.8],['N','사업시설관리·사업지원',208.0,500.0],['P','교육 서비스업',152.3,456.9],['R','예술·스포츠·여가',194.4,500.0],['ETC','기타산업',196.3,500.0]
+].map(a=>({code:a[0],name:a[1],avg:a[2],limit:a[3]}));
+// 벤처기업확인요령 별표1 업종별 연구개발투자비율(매출 50억 미만 / 50~100억 / 100억 이상)
+const RND = [
+ ['소프트웨어 개발·공급업',[10,8,8]],['컴퓨터프로그래밍·시스템통합관리업',[10,8,8]],['정보서비스업',[10,8,8]],
+ ['의료·정밀·광학기기 및 시계',[8,7,6]],['기계 및 장비 제조(사무용 제외)',[7,5,5]],['통신업',[7,5,5]],['의약품',[6,6,6]],
+ ['컴퓨터 및 주변장치',[6,6,5]],['사무용 기계 및 장비',[6,6,5]],['전기장비',[6,5,5]],['반도체 및 전자부품',[6,5,5]],
+ ['기타제조업',[5,5,5]],['도매 및 소매업',[5,5,5]],['인터넷산업',[5,5,5]],['기타산업',[5,5,5]]
+].map(a=>({name:a[0],r:a[1]}));
+const DEEMED_RATE = 4.6; // 가지급금 인정이자 계산용 당좌대출이자율(가정)
+
+const FIN = [
+ ['revenue','매출액'],['opIncome','영업이익'],['netIncome','당기순이익'],['interestExp','이자비용'],
+ ['assets','자산총계'],['currentAssets','유동자산'],['liabilities','부채총계'],['currentLiab','유동부채'],
+ ['borrowings','차입금(단기+장기)'],['equity','자본총계'],['capital','자본금'],['retained','이익잉여금'],
+ ['loanToCeo','가지급금(대표 대여금)'],['rnd','연구개발비']
+];
+
+const SAMPLE = {
+ isSample:true, company:'(주)한빛정밀테크', bizno:'000-00-00000', ceo:'홍길동', founded:'2018-05-14', industryName:'산업용 자동화 설비 제조',
+ ksic:'C29', rndCat:'기계 및 장비 제조(사무용 제외)', size:'소기업', employees:18, researchers:2, lab:'없음',
+ shares:20000, par:5000, realEstateHeavy:false, ventureInvest:0, patents:2, hasVenture:false, hasInno:false, hasMain:false,
+ taxArrears:false, loanDelinq:false, policyCount5y:1, interest:'정책자금, 벤처인증, 기업부설연구소',
+ issueDate:'', reportNo:'', consultant:'한국기업가치평가원 김성민 대표', consultantPhone:'1844-0285', consultantEmail:'',
+ shareholders:'홍길동,본인,14000\n김배우,배우자,4000\n홍자녀,자녀,2000',
+ years:['2023','2024','2025'],
+ fin:{
+  revenue:[3210000,3820000,4530000], opIncome:[168000,231000,298000], netIncome:[121000,176000,232000], interestExp:[52000,58000,61000],
+  assets:[2650000,3080000,3560000], currentAssets:[1420000,1690000,1980000], liabilities:[1780000,2034000,2282000], currentLiab:[1120000,1290000,1410000],
+  borrowings:[1050000,1180000,1250000], equity:[870000,1046000,1278000], capital:[100000,100000,100000], retained:[770000,946000,1178000],
+  loanToCeo:[60000,95000,120000], rnd:[38000,47000,61000]
+ }
+};
+
+let D = null;
+
+/* ============ helpers ============ */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = v=>{ const n=Number(String(v).replace(/,/g,'')); return isFinite(n)?n:0; };
+const fK = v=>Math.round(v).toLocaleString('ko-KR');
+function money(k){ // k = 천원
+  const won = k*1000, a=Math.abs(won), s=won<0?'-':'';
+  if (a>=1e8) { const e=a/1e8; return s+(e>=100?Math.round(e).toLocaleString():e.toFixed(1).replace(/\.0$/,''))+'억원'; }
+  if (a>=1e4) return s+Math.round(a/1e4).toLocaleString()+'만원';
+  return s+Math.round(a).toLocaleString()+'원';
+}
+const wonFmt = w=>Math.round(w).toLocaleString('ko-KR')+'원';
+const pct = (x,d=1)=> (x===null||x===undefined||!isFinite(x)) ? '-' : x.toFixed(d)+'%';
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function sig(color,text){ return `<span class="sig ${color}">${esc(text)}</span>`; }
+const colorLabel = {green:'바로 도전 가능', yellow:'보완 후 가능', red:'현재 어려움', blue:'보유 중', gray:'해당 없음'};
+
+/* ============ compute ============ */
+function compute(D){
+  const f=D.fin, L=2;
+  const issue = D.issueDate ? new Date(D.issueDate) : new Date();
+  const founded = new Date(D.founded);
+  const age = (issue - founded)/(365.2425*864e5);
+  const ind = IND.find(x=>x.code===D.ksic) || IND[IND.length-1];
+  const rcat = RND.find(x=>x.name===D.rndCat) || RND[RND.length-1];
+  const R = [0,1,2].map(i=>{
+    const eq=f.equity[i];
+    return {
+      debt: eq>0 ? f.liabilities[i]/eq*100 : Infinity,
+      current: f.currentLiab[i]>0 ? f.currentAssets[i]/f.currentLiab[i]*100 : Infinity,
+      opm: f.revenue[i] ? f.opIncome[i]/f.revenue[i]*100 : null,
+      npm: f.revenue[i] ? f.netIncome[i]/f.revenue[i]*100 : null,
+      icr: f.interestExp[i]>0 ? f.opIncome[i]/f.interestExp[i] : (f.opIncome[i]>=0?Infinity:-Infinity),
+      bdep: f.assets[i] ? f.borrowings[i]/f.assets[i]*100 : null,
+      growth: i>0 && f.revenue[i-1] ? (f.revenue[i]/f.revenue[i-1]-1)*100 : null,
+      rndr: f.revenue[i] ? f.rnd[i]/f.revenue[i]*100 : null,
+    };
+  });
+  const cagr = f.revenue[0]>0 && f.revenue[2]>0 ? (Math.pow(f.revenue[2]/f.revenue[0],1/2)-1)*100 : null;
+
+  // 비상장주식 간이평가 (상증법 보충적 평가방법 준용)
+  function valuate(ni3, eqLast){ // ni3: [oldest, mid, latest] 천원
+    const sh = D.shares||1;
+    const per = ni3.map(v=>v*1000/sh);
+    const wni = Math.max(0,(per[2]*3+per[1]*2+per[0])/6);
+    const earnV = wni/0.10;
+    const assetV = eqLast*1000/sh;
+    const [we,wa] = D.realEstateHeavy?[2,3]:[3,2];
+    const mix = (earnV*we+assetV*wa)/5;
+    const floor = assetV*0.8;
+    const perShare = Math.max(mix, floor, 0);
+    return {wni, earnV, assetV, mix, floor, perShare, total: perShare*sh, floorApplied: floor>mix, we, wa};
+  }
+  const V = valuate(f.netIncome, f.equity[L]);
+  // 5년 추정
+  const g = clamp((cagr??0)/100, -0.05, 0.15);
+  const avgNpm = (f.netIncome[0]+f.netIncome[1]+f.netIncome[2])/Math.max(1,(f.revenue[0]+f.revenue[1]+f.revenue[2]));
+  const proj=[]; let rev=f.revenue[L], eq=f.equity[L], nis=[...f.netIncome], ret=f.retained[L];
+  const y0 = parseInt(D.years[L])||new Date().getFullYear();
+  proj.push({y:y0, rev, ni:nis[2], eq, ret, v:V.total, ps:V.perShare});
+  for(let k=1;k<=5;k++){ rev=rev*(1+g); const ni=rev*avgNpm; nis=[nis[1],nis[2],ni]; eq+=ni; ret+=ni; const v=valuate(nis,eq); proj.push({y:y0+k, rev, ni, eq, ret, v:v.total, ps:v.perShare}); }
+
+  // 주주
+  const holders = String(D.shareholders||'').split('\n').map(l=>l.split(',').map(s=>s.trim())).filter(a=>a[0]).map(a=>({name:a[0], rel:a[1]||'', sh:num(a[2])}));
+  const shTotal = holders.reduce((s,h)=>s+h.sh,0);
+
+  // ---------- 인증 5종 ----------
+  const latestRev=f.revenue[L], latestRnd=f.rnd[L];
+  const band = latestRev<5000000?0:(latestRev<10000000?1:2);
+  const rndReq = Math.max(5, rcat.r[band]);
+  const hasLab = D.lab!=='없음';
+  const blocked = D.taxArrears || D.loanDelinq;
+  const notSME = D.size==='중견기업';
+  const age3Date = new Date(founded); age3Date.setFullYear(age3Date.getFullYear()+3);
+  const dstr = d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+
+  // 벤처
+  const ven = {key:'venture', name:'벤처기업확인', checks:[], actions:[]};
+  const invOk = D.ventureInvest>=50000 && D.ventureInvest >= f.capital[L]*0.10;
+  const rdAmtOk = latestRnd>=50000;
+  const rdRatioOk = age<3 || (R[L].rndr??0) >= rndReq;
+  ven.types = [
+    {t:'벤처투자유형', ok: invOk, note: invOk?`적격 투자 ${money(D.ventureInvest)} (자본금 대비 ${pct(D.ventureInvest/Math.max(1,f.capital[L])*100,0)})`:`적격 투자기관 투자 5천만원 이상 + 자본금의 10% 이상 필요 (현재 ${money(D.ventureInvest)})`},
+    {t:'연구개발유형', ok: hasLab && rdAmtOk && rdRatioOk,
+     note: [hasLab?'연구조직 보유':'연구소·전담부서 없음', rdAmtOk?`연구개발비 ${money(latestRnd)} (5천만원 이상 충족)`:`연구개발비 ${money(latestRnd)} (5천만원까지 ${money(50000-latestRnd)} 부족)`,
+            age<3?'창업 3년 미만이라 매출 대비 비율 미적용':`매출 대비 ${pct(R[L].rndr)} (업종 기준 ${rndReq}% ${rdRatioOk?'충족':'미달'})`].join(' · ')},
+    {t:'혁신성장유형', ok: null, note:`금액 요건 없음. 기술보증기금 등 전문평가기관의 기술·성장성 평가${D.patents>0?` (특허·출원 ${D.patents}건은 가점 요소)`:''}`},
+  ];
+  if (D.hasVenture) { ven.color='blue'; ven.summary='이미 벤처확인을 보유 중입니다. 유효기간(3년) 만료 전에 재확인을 준비하세요.'; }
+  else if (notSME) { ven.color='red'; ven.summary='중소기업이 아니면 신청 대상이 아닙니다.'; }
+  else if (invOk || (hasLab&&rdAmtOk&&rdRatioOk)) { ven.color='green'; ven.summary=`${invOk?'벤처투자유형':'연구개발유형'} 수치 요건을 채웠습니다. 성장성 평가 준비(사업계획서)만 남았습니다.`; }
+  else { ven.color='yellow'; ven.summary = (!hasLab && latestRnd>0) ? '연구소(또는 전담부서)를 먼저 인정받으면 연구개발유형을 노릴 수 있고, 지금 바로는 혁신성장유형(기술평가)이 현실적입니다.' : '현재는 혁신성장유형(기술평가)이 현실적인 경로입니다. 기술·특허·사업계획 근거를 보강하세요.'; }
+  if(!D.hasVenture){ ven.actions.push(ven.color==='green'?'벤처확인 신청서·사업계획서 작성 후 벤처확인시스템 접수':'혁신성장유형 기술평가 대비 사업계획서·특허 근거 정리'); }
+
+  // 연구소
+  const lab = {key:'lab', name:'기업부설연구소', checks:[], actions:[]};
+  let need = D.hasVenture ? 2 : (D.size==='소기업' ? (age<3?2:3) : D.size==='중기업' ? 5 : 7);
+  lab.need = need;
+  if (D.lab==='기업부설연구소') { lab.color='blue'; lab.summary='연구소를 보유 중입니다. 연구전담요원 유지, 연구노트 작성 등 사후관리가 중요합니다.'; lab.actions.push('연구노트·연구인력 변동 신고 등 사후관리 점검'); }
+  else if (D.researchers>=need) { lab.color='green'; lab.summary=`연구전담요원 ${D.researchers}명으로 ${D.size} 기준(${need}명)을 충족합니다. 독립된 연구공간만 갖추면 설립 신고가 가능합니다.`; lab.actions.push('연구공간 구획·연구전담요원 자격 서류 준비 후 설립 신고'); }
+  else if (D.researchers>=1) { lab.color='yellow'; lab.summary=`지금은 연구개발전담부서(1명 이상)부터 가능합니다. 연구소는 연구전담요원 ${need-D.researchers}명이 더 필요합니다.`; lab.actions.push(D.lab==='연구개발전담부서'?`연구전담요원 ${need-D.researchers}명 추가 확보 후 연구소로 전환`:'연구개발전담부서 먼저 인정 신고'); }
+  else { lab.color='red'; lab.summary=`연구전담요원 자격을 갖춘 인력이 없습니다. ${D.size} 기준 ${need}명(전담부서는 1명)이 필요합니다.`; lab.actions.push('이공계 학사 이상 등 자격 인력 확보 계획 수립'); }
+
+  // 이노비즈
+  const inno = {key:'inno', name:'이노비즈', actions:[]};
+  const innoSignals = [hasLab, D.patents>0, (R[L].rndr??0)>=1, f.opIncome[L]>0].filter(Boolean).length;
+  if (D.hasInno) { inno.color='blue'; inno.summary='이노비즈를 보유 중입니다. 유효기간 3년 만료 전 연장 평가를 준비하세요.'; }
+  else if (notSME) { inno.color='red'; inno.summary='중소기업만 신청할 수 있습니다.'; }
+  else if (age<3) { inno.color='red'; inno.summary=`업력 3년 이상부터 신청할 수 있습니다. ${dstr(age3Date)} 이후 가능합니다.`; }
+  else if (blocked) { inno.color='red'; inno.summary='체납·연체 정보가 있으면 정리 후 신청해야 합니다.'; }
+  else if (innoSignals>=3) { inno.color='green'; inno.summary='신청 자격이 되고 기술혁신 근거(연구조직·특허·R&D·흑자)가 고루 있습니다. 온라인 자가진단 650점 도전을 권합니다.'; inno.actions.push('이노비즈넷 자가진단(650점) 사전 점검'); }
+  else { inno.color='yellow'; inno.summary='신청 자격은 되지만 기술혁신 근거가 약합니다. 연구조직·특허·R&D 실적을 먼저 쌓으면 유리합니다.'; inno.actions.push('기술혁신 근거(특허, 연구조직, R&D 기록) 보강'); }
+  inno.signals=innoSignals;
+
+  // 메인비즈
+  const main = {key:'main', name:'메인비즈', actions:[]};
+  const fullErosion = f.equity[L]<=0;
+  if (D.hasMain) { main.color='blue'; main.summary='메인비즈를 보유 중입니다. 유효기간 3년 만료 전 연장 평가를 준비하세요.'; }
+  else if (notSME) { main.color='red'; main.summary='중소기업만 신청할 수 있습니다.'; }
+  else if (age<3) { main.color='red'; main.summary=`업력 3년 이상부터 신청할 수 있습니다. ${dstr(age3Date)} 이후 가능합니다.`; }
+  else if (blocked || R[L].debt>=1000 || fullErosion) { main.color='red'; main.summary='체납·연체, 부채비율 1,000% 이상, 완전자본잠식 중 하나에 해당하면 신청할 수 없습니다.'; }
+  else if (f.opIncome[L]>0 && f.opIncome[L-1]>0) { main.color='green'; main.summary='신청 결격 사유가 없고 2년 연속 영업흑자입니다. 자가진단 600점 → 현장평가 700점 순서로 진행하면 됩니다.'; main.actions.push('메인비즈넷 자가진단(600점) 사전 점검'); }
+  else { main.color='yellow'; main.summary='신청은 가능하지만 수익성이 약해 경영혁신 성과 근거를 보강해야 합니다.'; main.actions.push('경영혁신 활동·성과 자료 정리'); }
+
+  // 정책자금
+  const pf = {key:'fund', name:'정책자금', checks:[], actions:[]};
+  const debtLatest = R[L].debt;
+  pf.checks.push({t:'국세·지방세 체납 없음', s: D.taxArrears?'no':'ok'});
+  pf.checks.push({t:'금융 연체·대위변제·부도 등 신용정보 없음', s: D.loanDelinq?'no':'ok'});
+  if (age<7) pf.checks.push({t:`업종 제한 부채비율(${ind.limit}%) 기준`, s:'na', note:`업력 7년 미만이라 적용 제외 (현재 ${isFinite(debtLatest)?pct(debtLatest):'자본잠식'})`});
+  else pf.checks.push({t:`부채비율 ${isFinite(debtLatest)?pct(debtLatest):'자본잠식'} ≤ 업종 제한 ${ind.limit}%`, s: debtLatest<=ind.limit ? (debtLatest>ind.limit*0.8?'wa':'ok') : 'no', note: debtLatest>ind.limit*0.8 && debtLatest<=ind.limit ? '제한선에 가까움' : ''});
+  const twoLoss = f.netIncome[L]<0 && f.netIncome[L-1]<0;
+  const icr3 = [0,1,2].every(i=>R[i].icr<1);
+  if (age>5) {
+    pf.checks.push({t:'한계기업 아님: 2년 연속 적자 + 완전자본잠식', s: (twoLoss&&fullErosion)?'no':(twoLoss?'wa':'ok')});
+    pf.checks.push({t:'한계기업 아님: 3년 연속 이자보상배율 1.0 미만', s: icr3?'no':(R[L].icr<1?'wa':'ok')});
+  } else pf.checks.push({t:'한계기업 기준', s:'na', note:'업력 5년 이하라 적용 제외'});
+  pf.checks.push({t:'최근 5년 정책자금 이용 3회 미만', s: D.policyCount5y>=3?'wa':'ok', note: D.policyCount5y>=3?'3회 이상이면 원칙적 제한(시설자금 등 예외 확인)':`${D.policyCount5y}회`});
+  const nos = pf.checks.filter(c=>c.s==='no').length, was = pf.checks.filter(c=>c.s==='wa').length;
+  if (nos) { pf.color='red'; pf.summary='현재 융자 제한 사유가 있습니다. 먼저 해소해야 신청할 수 있습니다.'; pf.actions.push('제한 사유(체납·연체·부채비율 등) 해소 계획 수립'); }
+  else if (was) { pf.color='yellow'; pf.summary='신청은 가능하나 주의 항목이 있습니다. 평가 전에 재무 구조를 다듬는 것이 좋습니다.'; pf.actions.push('주의 항목 보완 후 중진공 사전 상담'); }
+  else { pf.color='green'; pf.summary='공고상 주요 융자 제한 사유가 보이지 않습니다. 자금 용도(운전·시설)를 정해 신청 시기를 잡으면 됩니다.'; pf.actions.push('자금 용도·금액 확정 후 중진공 온라인 신청 준비'); }
+  pf.candidates = [];
+  if (age<7) pf.candidates.push(['혁신창업사업화자금','업력 7년 미만 기업 대상']);
+  else pf.candidates.push(['신시장진출지원·신성장기반자금','업력 7년 이상, 성장·시설투자 기업']);
+  if (f.netIncome[L]<0 || R[L].growth<0) pf.candidates.push(['긴급경영안정·재도약지원자금','일시적 경영난, 사업전환 등']);
+  if (D.hasVenture||D.hasInno||D.hasMain) pf.candidates.push(['인증 보유 기업','평가 시 우대 요소가 될 수 있음']);
+
+  const certs = [ven, lab, inno, main, pf];
+
+  // ---------- 핵심 이슈 ----------
+  const iss=[];
+  if (blocked) iss.push({p:100, title:'체납·연체 정보부터 정리해야 합니다', d:'체납·연체가 남아 있으면 정책자금, 메인비즈, 이노비즈 신청이 막힙니다. 다른 준비보다 이 정리가 먼저입니다.', plan:[[0,'체납·연체 내역 확인 및 납부·분납 계획 수립'],[1,'완납 증명 확보, 신용정보 해제 확인']]});
+  if (age>=7 && isFinite(debtLatest) && debtLatest>ind.limit) iss.push({p:90, title:`부채비율 ${pct(debtLatest)}로 정책자금 제한선(${ind.limit}%)을 넘었습니다`, d:`업종 평균은 ${ind.avg}%입니다. 증자, 차입금 일부 상환, 이익 유보로 비율을 낮춰야 융자 신청이 가능합니다.`, plan:[[0,'부채비율 개선 시나리오(증자·상환) 계산'],[1,'차입금 일부 상환 또는 증자 실행'],[2,'개선된 결산(가결산) 기준으로 신청 시기 재검토']]});
+  if (fullErosion) iss.push({p:88, title:'자본잠식 상태입니다', d:'자본총계가 0 이하이면 인증과 자금 모두에서 큰 감점 또는 제한 사유가 됩니다.', plan:[[0,'자본잠식 해소 방안(증자, 가수금 출자전환 등) 검토'],[2,'해소 후 재무제표 기준 재진단']]});
+  if (R[L].growth!==null && R[L].growth<0) iss.push({p:58, title:`매출이 전년 대비 ${pct(Math.abs(R[L].growth))} 줄었습니다`, d:'매출 감소는 정책자금·보증 평가에서 성장성 점수를 낮춥니다. 감소 원인과 회복 계획을 정리해 두어야 합니다.', plan:[[0,'매출 감소 원인 분석(거래처·제품별)'],[1,'회복 계획과 수주 근거 정리']]});
+  if (isFinite(R[L].icr) && R[L].icr<1) iss.push({p:70, title:`이자보상배율 ${R[L].icr.toFixed(2)}배로 이자를 영업이익으로 감당하지 못합니다`, d:'3년 연속 1배 미만이면 정책자금 한계기업으로 분류될 수 있습니다.', plan:[[0,'고금리 차입금 목록 정리'],[1,'저금리 정책자금·대환 검토']]});
+  if (D.lab==='없음' && D.researchers>=1) iss.push({key:'lab', p:66, title:'연구 인력이 있는데 연구조직 인정을 받지 않았습니다', d:`연구전담부서·연구소로 인정받아야 연구개발 관련 세액공제와 벤처 연구개발유형을 노릴 수 있습니다. 연구소는 ${lab.need}명, 전담부서는 1명이 기준입니다.`, plan:[[0,'연구전담요원 자격 확인, 연구공간 구획'],[1, D.researchers>=lab.need?'기업부설연구소 설립 신고':'연구개발전담부서 인정 신고'],[2,'연구노트 작성 체계 구축']]});
+  if (f.loanToCeo[L]>0) { const ii=f.loanToCeo[L]*DEEMED_RATE/100; iss.push({p:60+Math.min(20,f.loanToCeo[L]/50000), title:`가지급금 ${money(f.loanToCeo[L])}이 남아 있습니다`, d:`연 ${DEEMED_RATE}% 인정이자만 해도 연 약 ${money(ii)}이 법인 수익으로 잡혀 세금이 늘고, 정책자금·인증 평가에서 감점 요소가 됩니다.`, plan:[[0,'가지급금 발생 원인과 잔액 확정'],[1,'급여·배당·퇴직금 등 상환 재원 설계'],[2,'상환 실행 및 결산 반영']]}); }
+  if (!D.hasVenture && ven.color==='green') iss.push({key:'venture', p:56, title:'벤처확인 수치 요건을 이미 채웠습니다', d:'성장성 평가만 통과하면 벤처기업이 됩니다. 법인세 감면, 정책자금 우대 등 혜택을 놓치고 있습니다.', plan:[[0,'벤처확인용 사업계획서 작성'],[1,'벤처확인시스템 신청·평가 대응']]});
+  else if (!D.hasVenture && ven.color==='yellow') iss.push({key:'venture', p:48, title:'벤처확인은 준비하면 도전할 수 있습니다', d: ven.summary, plan:[[1,'혁신성장유형 기술평가 준비(특허·기술 근거 정리)'],[2,'벤처확인 신청']]});
+  const innoMainReady = [inno,main].filter(c=>c.color==='green').map(c=>c.name);
+  if (innoMainReady.length) iss.push({key:'innomain', p:45, title:`${innoMainReady.join('·')} 인증 자격이 됩니다`, d:'업력과 재무 결격 사유가 없어 자가진단부터 시작할 수 있습니다. 인증은 정책자금·보증·입찰에서 가점으로 쓰입니다.', plan:[[1,`${innoMainReady.join('·')} 자가진단 사전 점검`],[2,'현장평가 신청']]});
+  if (V.total>=1e9 || f.retained[L]>=500000) iss.push({p:52, title:`회사 주식가치가 약 ${money(V.total/1000)}으로 평가됩니다`, d:`이익잉여금 ${money(f.retained[L])}이 쌓일수록 주식가치가 올라 증여·상속 세금이 커집니다. 5년 뒤 추정 가치는 약 ${money(proj[5].v/1000)}입니다.`, plan:[[1,'지분 구조와 승계 계획 점검'],[2,'주식가치 관리·승계 로드맵 수립']]});
+  iss.sort((a,b)=>b.p-a.p);
+  const top = iss.slice(0,3);
+  const plan=[[],[],[]];
+  top.forEach(i=>i.plan.forEach(([ph,t])=>plan[ph].push(t)));
+  const topKeys = top.map(i=>i.key).filter(Boolean);
+  const certKey = {venture:'venture', lab:'lab', inno:'innomain', main:'innomain', fund:'fund'};
+  certs.forEach(c=>{ if(topKeys.includes(certKey[c.key])) return; if(c.actions[0] && plan.flat().length<11){ const ph = c.color==='green'?1:2; if(!plan.flat().includes(c.actions[0])) plan[ph].push(c.actions[0]); } });
+  if(!plan[0].length) plan[0].push('최근 결산 재무제표와 인증 서류 점검');
+  plan[2].push('한기평과 결과 점검 상담(무료)');
+
+  return {age, ind, rcat, R, cagr, V, proj, holders, shTotal, certs, ven, lab, inno, main, pf, top, plan, issue, rndReq, band, g, avgNpm};
+}
+
+/* ============ charts ============ */
+function barChart(labels, series, opt={}){
+  const W=opt.w||330, H=opt.h||150, pad={l:44,r:8,t:10,b:24};
+  const all = series.flatMap(s=>s.v); const mx=Math.max(1,...all), mn=Math.min(0,...all);
+  const span=mx-mn; const y=v=>pad.t+(H-pad.t-pad.b)*(1-(v-mn)/span);
+  const gw=(W-pad.l-pad.r)/labels.length, bw=Math.min(22,(gw-10)/series.length);
+  let g='';
+  for(let i=0;i<=4;i++){ const v=mn+span*i/4; g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e8ecf2"/><text x="${pad.l-4}" y="${y(v)+3}" font-size="8" text-anchor="end" fill="#8a92a5">${opt.fmt?opt.fmt(v):Math.round(v)}</text>`; }
+  labels.forEach((lb,i)=>{
+    const x0=pad.l+gw*i+(gw-bw*series.length)/2;
+    series.forEach((s,j)=>{ const v=s.v[i]; const y1=y(Math.max(0,v)), y2=y(Math.min(0,v)); g+=`<rect x="${x0+j*bw}" y="${y1}" width="${bw-2}" height="${Math.max(1,y2-y1)}" fill="${s.c}" rx="2"/>`; });
+    g+=`<text x="${pad.l+gw*i+gw/2}" y="${H-8}" font-size="9" text-anchor="middle" fill="#47506a">${esc(lb)}</text>`;
+  });
+  const leg = series.map(s=>`<span style="display:inline-flex;align-items:center;gap:3px;margin-right:8px"><i style="width:9px;height:9px;background:${s.c};display:inline-block;border-radius:2px"></i>${esc(s.n)}</span>`).join('');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg><div class="legend">${leg}</div>`;
+}
+function lineChart(labels, vals, opt={}){
+  const W=opt.w||330,H=opt.h||150,pad={l:44,r:10,t:14,b:24};
+  const mx=Math.max(...vals)*1.1, mn=0; const y=v=>pad.t+(H-pad.t-pad.b)*(1-(v-mn)/(mx-mn||1));
+  const x=i=>pad.l+(W-pad.l-pad.r)*i/(labels.length-1);
+  let g=''; for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4; g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e8ecf2"/><text x="${pad.l-4}" y="${y(v)+3}" font-size="8" text-anchor="end" fill="#8a92a5">${opt.fmt?opt.fmt(v):Math.round(v)}</text>`;}
+  g+=`<polyline fill="none" stroke="#12305b" stroke-width="2.2" points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
+  vals.forEach((v,i)=>{ g+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${i===0?'#f2b632':'#12305b'}"/><text x="${x(i)}" y="${H-8}" font-size="9" text-anchor="middle" fill="#47506a">${esc(labels[i])}</text>`; });
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+
+/* ============ render ============ */
+function render(){
+  const C = compute(D), f=D.fin, L=2, Y=D.years;
+  const issueDate = C.issue; const ds = `${issueDate.getFullYear()}.${String(issueDate.getMonth()+1).padStart(2,'0')}.${String(issueDate.getDate()).padStart(2,'0')}`;
+  const repNo = D.reportNo || `KEVE-${issueDate.getFullYear()}${String(issueDate.getMonth()+1).padStart(2,'0')}${String(issueDate.getDate()).padStart(2,'0')}-${String(Math.abs(hash(D.company+D.bizno))%1000).padStart(3,'0')}`;
+  const co = esc(D.company||'(기업명)');
+  let pageNo=0; const TOTAL=8;
+  const head=(sec,title)=>`<div class="ph"><div><div class="sec">${sec}</div><h2>${title}</h2></div><div class="co">${co}<br>${esc(D.ceo||'')} 대표님</div></div>`;
+  const foot=()=>{pageNo++; return `${D.isSample?'<div style="position:absolute;top:6mm;right:15mm;font-size:9px;font-weight:800;color:#b07d00">SAMPLE · 가상 기업 예시</div>':''}<div class="pf"><span>한국기업가치평가원 | 기업가치·인증 진단 리포트 | ${repNo}</span><span>참고용 자료이며 인증·자금 결과를 보장하지 않습니다 · ${pageNo+1} / ${TOTAL}</span></div>`;};
+  const ageTxt = `${Math.floor(C.age)}년 ${Math.floor((C.age%1)*12)}개월`;
+  const greens=C.certs.filter(c=>c.color==='green').length, yellows=C.certs.filter(c=>c.color==='yellow').length, blues=C.certs.filter(c=>c.color==='blue').length;
+  const R=C.R;
+  const trend = C.cagr===null?'':(C.cagr>=0?`연평균 ${pct(C.cagr)} 성장`:`연평균 ${pct(Math.abs(C.cagr))} 감소`);
+  const debtTxt = isFinite(R[L].debt)?pct(R[L].debt):'자본잠식';
+  const opinion = `${co}의 최근 3년 매출은 ${money(f.revenue[0])}에서 ${money(f.revenue[L])}으로 ${trend?trend+'했고':'변했고'}, 최근 영업이익률은 ${pct(R[L].opm)}입니다. `+
+    (isFinite(R[L].debt) ? `부채비율 ${debtTxt}는 업종 평균(${C.ind.avg}%)${R[L].debt<=C.ind.avg?'보다 낮은':'보다 높은'} 수준입니다. ` : `자본총계가 0 이하인 자본잠식 상태라 부채비율을 계산할 수 없습니다. `)+
+    `세법상 방식으로 간이 평가한 회사 주식가치는 약 ${money(C.V.total/1000)}(1주당 ${wonFmt(C.V.perShare)})입니다. `+
+    `인증·자금 5개 항목 중 ${greens}개는 바로 도전할 수 있고, ${yellows}개는 보완하면 가능합니다${blues?` (${blues}개는 이미 보유)`:''}. `+
+    (C.top[0]?`가장 먼저 「${C.top[0].title}」부터 정리하시길 권합니다.`:'');
+
+  let h='';
+  // ---------- 표지 ----------
+  h+=`<section class="page cover"><div class="band"></div><div class="in">
+    <div class="brand">KOREA ENTERPRISE VALUE EVALUATION</div>
+    ${D.isSample?'<div style="margin-top:6mm;display:inline-block;background:#f2b632;color:#12305b;font-weight:800;padding:4px 12px;border-radius:4px;font-size:12px;width:max-content">SAMPLE · 가상 기업 예시</div>':''}
+    <h1>기업가치 · 인증<br>무료 진단 리포트</h1>
+    <div class="sub">재무제표 3년치로 보는 우리 회사의 가치, 받을 수 있는 인증과 정책자금</div>
+    <div class="items">${['회사 주식가치','3년 재무 진단','벤처기업확인','기업부설연구소','이노비즈','메인비즈','정책자금','90일 실행 계획'].map(x=>`<span>${x}</span>`).join('')}</div>
+    <div class="co"><div class="nm">${co}</div>
+      <div class="meta">${esc(D.ceo||'')} 대표님 귀하 · 발행일 ${ds} · 리포트 번호 ${repNo}</div>
+      <div class="meta">발행 주식회사 한국기업가치평가원 · 대표전화 1844-0285 · www.keve.co.kr</div>
+      <div class="disc">본 리포트는 대표님이 제공하신 재무 자료와 공개된 제도 기준을 바탕으로 작성한 참고자료입니다. 기업가치는 세법상 평가 방식을 간이로 적용한 추정치이며, 인증·정책자금의 실제 결과는 각 기관의 심사로 결정됩니다. 중요한 의사결정 전에는 반드시 전문가와 상담하시기 바랍니다.</div>
+    </div></div></section>`;
+
+  // ---------- 1. 종합 요약 ----------
+  h+=`<section class="page">${head('SUMMARY','종합 진단 요약')}
+   <table class="r"><tr><td class="l">기업명</td><td>${co}</td><td class="l">대표자</td><td>${esc(D.ceo)}</td></tr>
+    <tr><td class="l">사업자등록번호</td><td>${esc(D.bizno)}</td><td class="l">설립일 / 업력</td><td>${esc(D.founded)} / ${ageTxt}</td></tr>
+    <tr><td class="l">업종</td><td>${esc(D.industryName)} <span class="muted small">(${C.ind.code})</span></td><td class="l">규모 / 상시근로자</td><td>${esc(D.size)} / ${D.employees}명</td></tr></table>
+   <div class="kpis">
+    <div class="kpi"><div class="k">회사 주식가치 (간이 평가)</div><div class="v">${money(C.V.total/1000)}</div><div class="s">1주당 ${wonFmt(C.V.perShare)} · ${D.shares.toLocaleString()}주</div></div>
+    <div class="kpi"><div class="k">${Y[L]}년 매출 / 영업이익률</div><div class="v">${money(f.revenue[L])}</div><div class="s">영업이익률 ${pct(R[L].opm)} · ${trend||'-'}</div></div>
+    <div class="kpi"><div class="k">부채비율 (업종 평균)</div><div class="v">${debtTxt}</div><div class="s">업종 평균 ${C.ind.avg}% · 정책자금 제한선 ${C.ind.limit}%</div></div>
+   </div>
+   <h3 class="t">인증·정책자금 5종 신호등</h3>
+   <div class="certs">${C.certs.map(c=>`<div class="cert"><div class="nm">${c.name}</div>${sig(c.color,colorLabel[c.color])}<div class="lb">${esc(shortSum(c))}</div></div>`).join('')}</div>
+   <h3 class="t">핵심 이슈 Top 3</h3>
+   ${C.top.map((i,k)=>`<div class="issue"><div class="no">${k+1}</div><div><h4>${esc(i.title)}</h4><div>${esc(i.d)}</div></div></div>`).join('') || '<p class="muted">특별한 위험 요인이 발견되지 않았습니다.</p>'}
+   <h3 class="t">종합 의견</h3>
+   <div class="box gold">${opinion}</div>
+   <div class="box navy" style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><div><b style="color:#f2b632">이 결과로 무료 1:1 상담을 받아 보세요</b><br><span style="font-size:11px;color:#c9d4e8">인증 준비 순서, 정책자금 시기, 가지급금·승계까지 한 번에 짚어 드립니다.</span></div><div style="font-size:16px;font-weight:800">${esc(D.consultantPhone||'1844-0285')}</div></div>
+   ${foot()}</section>`;
+
+  // ---------- 2. 재무 현황 ----------
+  const rowsBS = [['자산총계','assets'],['유동자산','currentAssets'],['부채총계','liabilities'],['유동부채','currentLiab'],['차입금','borrowings'],['자본총계','equity'],['자본금','capital'],['이익잉여금','retained'],['가지급금','loanToCeo']];
+  const rowsIS = [['매출액','revenue'],['영업이익','opIncome'],['당기순이익','netIncome'],['이자비용','interestExp'],['연구개발비','rnd']];
+  const tr = (lb,k,hl)=>`<tr class="${hl?'hl':''}"><td class="l">${lb}</td>${[0,1,2].map(i=>`<td class="n">${fK(f[k][i])}</td>`).join('')}</tr>`;
+  const judge=(v,good,bad,rev)=>{ if(v===null||!isFinite(v)) return sig('gray','-'); const ok = rev? v<=good : v>=good; const ng = rev? v>bad : v<bad; return ok?sig('green','양호'):(ng?sig('red','주의'):sig('yellow','보통')); };
+  h+=`<section class="page">${head('FINANCIAL','최근 3년 재무 현황')}
+   <div class="two">
+    <div><h3 class="t">손익 (단위: 천원)</h3><table class="r"><tr><th>항목</th>${Y.map(y=>`<th>${esc(y)}</th>`).join('')}</tr>${rowsIS.map(([a,b])=>tr(a,b,b==='revenue')).join('')}</table>
+      ${barChart(Y,[{n:'매출액',v:f.revenue.map(v=>v/100000),c:'#12305b'},{n:'영업이익',v:f.opIncome.map(v=>v/100000),c:'#f2b632'},{n:'당기순이익',v:f.netIncome.map(v=>v/100000),c:'#7fa3d6'}],{fmt:v=>v.toFixed(0)+'억'})}</div>
+    <div><h3 class="t">재무상태 (단위: 천원)</h3><table class="r"><tr><th>항목</th>${Y.map(y=>`<th>${esc(y)}</th>`).join('')}</tr>${rowsBS.map(([a,b])=>tr(a,b,b==='equity')).join('')}</table></div>
+   </div>
+   <h3 class="t">핵심 재무비율 (${esc(Y[L])}년 기준)</h3>
+   <table class="r"><tr><th>구분</th><th>지표</th>${Y.map(y=>`<th>${esc(y)}</th>`).join('')}<th>기준</th><th>판정</th><th>의미</th></tr>
+    <tr><td class="c">안정성</td><td>부채비율</td>${R.map(r=>`<td class="n">${isFinite(r.debt)?pct(r.debt):'잠식'}</td>`).join('')}<td class="c">업종 ${C.ind.avg}%</td><td class="c">${judge(R[L].debt,C.ind.avg,C.ind.limit,true)}</td><td class="small">정책자금 제한선 ${C.ind.limit}%</td></tr>
+    <tr><td class="c">안정성</td><td>유동비율</td>${R.map(r=>`<td class="n">${pct(r.current)}</td>`).join('')}<td class="c">150% 이상</td><td class="c">${judge(R[L].current,150,100)}</td><td class="small">1년 내 갚을 돈 대비 현금화 자산</td></tr>
+    <tr><td class="c">안정성</td><td>차입금의존도</td>${R.map(r=>`<td class="n">${pct(r.bdep)}</td>`).join('')}<td class="c">30% 이하</td><td class="c">${judge(R[L].bdep,30,50,true)}</td><td class="small">자산 중 빌린 돈 비중</td></tr>
+    <tr><td class="c">수익성</td><td>영업이익률</td>${R.map(r=>`<td class="n">${pct(r.opm)}</td>`).join('')}<td class="c">5% 이상</td><td class="c">${judge(R[L].opm,5,0)}</td><td class="small">본업에서 남기는 비율</td></tr>
+    <tr><td class="c">수익성</td><td>이자보상배율</td>${R.map(r=>`<td class="n">${isFinite(r.icr)?r.icr.toFixed(1)+'배':'이자없음'}</td>`).join('')}<td class="c">3배 이상</td><td class="c">${judge(isFinite(R[L].icr)?R[L].icr:99,3,1)}</td><td class="small">1배 미만 3년이면 한계기업</td></tr>
+    <tr><td class="c">성장성</td><td>매출증가율</td>${R.map(r=>`<td class="n">${pct(r.growth)}</td>`).join('')}<td class="c">5% 이상</td><td class="c">${judge(R[L].growth,5,0)}</td><td class="small">자금·보증 평가의 성장성 점수</td></tr>
+    <tr><td class="c">기술성</td><td>매출 대비 R&D</td>${R.map(r=>`<td class="n">${pct(r.rndr)}</td>`).join('')}<td class="c">${C.rndReq}% (벤처)</td><td class="c">${judge(R[L].rndr,C.rndReq,1)}</td><td class="small">벤처 연구개발유형 업종 기준</td></tr>
+   </table>
+   <h3 class="t">한 줄 해설</h3>
+   <div class="box"><ul style="margin:0;padding-left:18px">${finComments(C,f).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+   <p class="muted small">기준값 중 업종 평균 부채비율과 정책자금 제한선은 「2026년도 중소기업 정책자금 융자계획」 별표5(한국은행 기업경영분석 기반) 수치이며, 그 밖의 기준은 실무에서 흔히 쓰는 참고 수준입니다.</p>
+   ${foot()}</section>`;
+
+  // ---------- 3. 기업가치 ----------
+  const P=C.proj;
+  h+=`<section class="page">${head('VALUATION','회사 주식가치 평가')}
+   <div class="kpis">
+    <div class="kpi"><div class="k">현재 회사 주식가치</div><div class="v">${money(C.V.total/1000)}</div><div class="s">${esc(Y[L])}년 결산 기준 간이 평가</div></div>
+    <div class="kpi"><div class="k">1주당 평가액</div><div class="v">${wonFmt(C.V.perShare)}</div><div class="s">액면가 ${wonFmt(D.par)} 대비 ${(C.V.perShare/Math.max(1,D.par)).toFixed(1)}배</div></div>
+    <div class="kpi"><div class="k">5년 뒤 추정 가치</div><div class="v">${money(P[5].v/1000)}</div><div class="s">매출 연 ${pct(C.g*100)} 성장, 순이익률 ${pct(C.avgNpm*100)} 가정</div></div>
+   </div>
+   <div class="two">
+    <div><h3 class="t">계산 과정 (상속세 및 증여세법 방식 준용)</h3>
+     <table class="r"><tr><td class="l">① 1주당 순손익액 가중평균</td><td class="n">${wonFmt(C.V.wni)}</td></tr>
+      <tr><td class="l">② 순손익가치 (① ÷ 10%)</td><td class="n">${wonFmt(C.V.earnV)}</td></tr>
+      <tr><td class="l">③ 순자산가치 (자본총계 ÷ 주식수)</td><td class="n">${wonFmt(C.V.assetV)}</td></tr>
+      <tr><td class="l">④ 가중평균 (②×${C.V.we} + ③×${C.V.wa}) ÷ 5</td><td class="n">${wonFmt(C.V.mix)}</td></tr>
+      <tr><td class="l">⑤ 하한 (③의 80%)</td><td class="n">${wonFmt(C.V.floor)}</td></tr>
+      <tr class="hl"><td class="l">1주당 평가액 (④와 ⑤ 중 큰 값)</td><td class="n">${wonFmt(C.V.perShare)}</td></tr></table>
+     <p class="muted small">최근 3년 순이익을 3:2:1로 가중했습니다. 실제 평가는 세무조정 후 소득, 부동산 시가 등을 반영하므로 결과가 달라질 수 있습니다.${C.V.floorApplied?' 이번 평가는 순자산가치 80% 하한이 적용되었습니다.':''}</p></div>
+    <div><h3 class="t">5년 주식가치 추이 (추정)</h3>${lineChart(P.map(p=>String(p.y)),P.map(p=>p.v/1e8),{fmt:v=>v.toFixed(0)+'억',w:330,h:170})}
+     <table class="r"><tr><th>연도</th><th>매출</th><th>순이익</th><th>주식가치</th></tr>${P.map((p,i)=>`<tr class="${i===0?'hl':''}"><td class="c">${p.y}${i===0?'(현재)':''}</td><td class="n">${money(p.rev)}</td><td class="n">${money(p.ni)}</td><td class="n">${money(p.v/1000)}</td></tr>`).join('')}</table></div>
+   </div>
+   ${C.holders.length?`<h3 class="t">주주별 지분가치</h3><table class="r"><tr><th>주주</th><th>관계</th><th>주식수</th><th>지분율</th><th>현재 가치</th><th>5년 뒤 가치</th></tr>${C.holders.map(hd=>`<tr><td>${esc(hd.name)}</td><td class="c">${esc(hd.rel)}</td><td class="n">${hd.sh.toLocaleString()}주</td><td class="n">${pct(hd.sh/Math.max(1,D.shares)*100)}</td><td class="n">${money(hd.sh*C.V.perShare/1000)}</td><td class="n">${money(hd.sh*P[5].ps/1000)}</td></tr>`).join('')}</table>${Math.abs(C.shTotal-D.shares)>0?`<p class="muted small">입력한 주주 주식수 합계(${C.shTotal.toLocaleString()}주)가 발행주식총수와 다릅니다.</p>`:''}`:''}
+   <div class="box"><b>왜 중요할까요?</b> 비상장 회사의 주식가치는 증여·상속·지분 이동 때 세금의 기준이 됩니다. 이익잉여금(현재 ${money(f.retained[L])})이 쌓일수록 주식가치가 올라 승계 비용도 함께 커집니다. 가치가 낮을 때 지분 구조와 배당·급여·퇴직금 정책을 미리 설계하면 세금 부담을 크게 줄일 수 있습니다.</div>
+   ${foot()}</section>`;
+
+  // ---------- 4. 벤처 · 연구소 ----------
+  h+=`<section class="page">${head('CERTIFICATION ①','벤처기업확인 · 기업부설연구소')}
+   <div class="certblock"><div class="hd"><h4>벤처기업확인</h4>${sig(C.ven.color,colorLabel[C.ven.color])}</div>
+    <p>${esc(C.ven.summary)}</p>
+    <table class="r"><tr><th style="width:22%">유형</th><th style="width:14%">수치 요건</th><th>진단 내용</th></tr>
+     ${C.ven.types.map(t=>`<tr><td><b>${t.t}</b></td><td class="c">${t.ok===null?sig('gray','평가형'):(t.ok?sig('green','충족'):sig('red','미충족'))}</td><td>${esc(t.note)}</td></tr>`).join('')}</table>
+    <p class="muted small">연구개발유형 기준: 직전 4개 분기 연구개발비 5천만원 이상 + 매출 대비 비율(5% 이상, 업종·매출 규모별 고시 비율). 이 회사 업종(${esc(C.rcat.name)})·매출 구간의 기준은 ${C.rndReq}%입니다. 벤처확인의 연구개발비는 손익계산서 경상연구개발비가 아니라 「벤처기업확인요령」 산정기준을 따르므로 실제 금액은 달라질 수 있습니다. 확인 결과는 접수 후 45일 이내에 나옵니다.</p>
+    <div class="box"><b>벤처기업이 되면</b> 법인세·소득세 감면, 취득세·재산세 감면, 정책자금·보증 우대, 연구소 인력 기준 완화(2명) 등의 혜택을 검토할 수 있습니다. 혜택별 세부 요건은 별도로 확인해야 합니다.</div>
+   </div>
+   <div class="certblock"><div class="hd"><h4>기업부설연구소 / 연구개발전담부서</h4>${sig(C.lab.color,colorLabel[C.lab.color])}</div>
+    <p>${esc(C.lab.summary)}</p>
+    <table class="r"><tr><th>구분</th><th>필요 연구전담요원</th><th>현재</th><th>판정</th></tr>
+     <tr><td>연구개발전담부서</td><td class="c">1명 이상</td><td class="c">${D.researchers}명</td><td class="c">${D.researchers>=1?sig('green','충족'):sig('red','부족')}</td></tr>
+     <tr><td>기업부설연구소 (${esc(D.size)}${D.hasVenture?', 벤처기업':''}${!D.hasVenture&&D.size==='소기업'&&C.age<3?', 창업 3년 이내':''})</td><td class="c">${C.lab.need}명 이상</td><td class="c">${D.researchers}명</td><td class="c">${D.researchers>=C.lab.need?sig('green','충족'):sig('yellow',(C.lab.need-D.researchers)+'명 부족')}</td></tr></table>
+    <p class="muted small">기준: 기업부설연구소법 시행령 제6조(소기업 3명, 창업 3년까지 2명 / 중기업 5명 / 벤처기업 2명 / 중견기업 7명 / 연구개발전담부서 1명). 연구전담요원 자격과 독립된 연구공간 요건을 함께 갖춰야 합니다.</p>
+    <div class="box"><b>연구조직을 인정받으면</b> 연구·인력개발비 세액공제 검토, 벤처 연구개발유형 신청, 정부 R&D 과제 참여 기반이 생깁니다. 설립 후에는 연구노트, 인력 변동 신고 등 사후관리가 필수입니다.</div>
+   </div>
+   ${foot()}</section>`;
+
+  // ---------- 5. 이노비즈 · 메인비즈 ----------
+  const yesno=(b)=>b?'<li class="ok">':'<li class="no">';
+  h+=`<section class="page">${head('CERTIFICATION ②','이노비즈 · 메인비즈')}
+   <div class="two">
+    <div class="certblock"><div class="hd"><h4>이노비즈 (기술혁신형)</h4>${sig(C.inno.color,colorLabel[C.inno.color])}</div>
+     <p>${esc(C.inno.summary)}</p>
+     <ul class="chk">${yesno(D.size!=='중견기업')}중소기업</li>${yesno(C.age>=3)}업력 3년 이상 (현재 ${ageTxt})</li>${yesno(!(D.taxArrears||D.loanDelinq))}체납·연체 정보 없음</li>
+      <li class="${D.lab!=='없음'?'ok':'na'}">연구조직 보유</li><li class="${D.patents>0?'ok':'na'}">특허·출원 ${D.patents}건</li><li class="${(R[L].rndr??0)>=1?'ok':'na'}">매출 대비 R&D ${pct(R[L].rndr)}</li><li class="${f.opIncome[L]>0?'ok':'na'}">영업이익 흑자</li></ul>
+     <p class="muted small">절차: 이노비즈넷 온라인 자가진단 650점 이상 → 기술보증기금 현장평가(기술혁신시스템 700점 이상, 기술평가 B등급 이상) → 선정. 유효기간 3년.</p></div>
+    <div class="certblock"><div class="hd"><h4>메인비즈 (경영혁신형)</h4>${sig(C.main.color,colorLabel[C.main.color])}</div>
+     <p>${esc(C.main.summary)}</p>
+     <ul class="chk">${yesno(D.size!=='중견기업')}중소기업</li>${yesno(C.age>=3)}업력 3년 이상 (현재 ${ageTxt})</li>${yesno(!(D.taxArrears||D.loanDelinq))}체납·연체 정보 없음</li>
+      ${yesno(R[L].debt<1000)}부채비율 1,000% 미만 (${debtTxt})</li>${yesno(f.equity[L]>0)}완전자본잠식 아님</li><li class="${f.opIncome[L]>0&&f.opIncome[L-1]>0?'ok':'na'}">2년 연속 영업흑자</li></ul>
+     <p class="muted small">절차: 메인비즈넷 자가진단 600점 이상 → 현장평가 700점 이상(신용보증기금·기술보증기금·한국생산성본부) → 선정. 유효기간 3년.</p></div>
+   </div>
+   <div class="box"><b>두 인증의 차이</b> 이노비즈는 기술혁신 능력(연구개발, 기술사업화)을, 메인비즈는 경영혁신 활동(조직, 마케팅, 성과관리)을 봅니다. 기술 중심 기업은 이노비즈, 서비스·유통·전통 제조 기업은 메인비즈가 잘 맞습니다. 둘 다 정책자금·보증·조달 입찰 등에서 우대 요소로 활용됩니다.</div>
+   <h3 class="t">인증 로드맵 제안</h3>
+   <table class="r"><tr><th>순서</th><th>인증</th><th>현재 상태</th><th>다음 할 일</th></tr>
+    ${roadmap(C).map((r,i)=>`<tr><td class="c">${i+1}</td><td><b>${r.name}</b></td><td class="c">${sig(r.color,colorLabel[r.color])}</td><td>${esc(r.next)}</td></tr>`).join('')}</table>
+   <p class="muted small">2026년 6월 22일 개정 운영규정에 따라 최근 3년 내 체불사업주 명단 공개, 공정거래 관련 시정명령, 보조금법 위반 참여제한 등도 신청 제한 사유로 추가되었습니다. 해당 여부는 상담 때 확인합니다.</p>
+   ${foot()}</section>`;
+
+  // ---------- 6. 정책자금 · 가지급금 ----------
+  const ii = f.loanToCeo[L]*DEEMED_RATE/100;
+  h+=`<section class="page">${head('POLICY FUND','정책자금 신청 가능성 · 재무 리스크')}
+   <div class="certblock"><div class="hd"><h4>중소기업 정책자금 (중소벤처기업진흥공단)</h4>${sig(C.pf.color,colorLabel[C.pf.color])}</div>
+    <p>${esc(C.pf.summary)}</p>
+    <ul class="chk">${C.pf.checks.map(c=>`<li class="${c.s}">${esc(c.t)}${c.note?` <span class="muted small">(${esc(c.note)})</span>`:''}</li>`).join('')}</ul>
+    <p class="muted small">기준: 「2026년도 중소기업 정책자금 융자계획 변경공고」 융자제한 기업 항목 중 재무로 확인 가능한 항목. 업종(${esc(C.ind.name)}) 평균 부채비율 ${C.ind.avg}%, 제한 부채비율 ${C.ind.limit}%. 휴·폐업, 제외 업종, 부정수급 이력, 지원 누적액 등은 상담 때 추가로 확인합니다.</p>
+    <h3 class="t">검토해 볼 자금</h3>
+    <table class="r"><tr><th>자금</th><th>해당 이유</th></tr>${C.pf.candidates.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td></tr>`).join('')}</table>
+    <p class="muted small">한기평은 정책자금 정보 제공과 준비 코칭을 하며, 신청 대행은 하지 않습니다. 신청은 기업이 직접 합니다.</p>
+   </div>
+   <div class="certblock"><div class="hd"><h4>가지급금 · 이익잉여금 점검</h4>${f.loanToCeo[L]>0?sig('yellow','관리 필요'):sig('green','양호')}</div>
+    <div class="kpis">
+     <div class="kpi"><div class="k">가지급금 잔액</div><div class="v">${money(f.loanToCeo[L])}</div><div class="s">${Y.map((y,i)=>`${y} ${money(f.loanToCeo[i])}`).join(' → ')}</div></div>
+     <div class="kpi"><div class="k">연간 인정이자 (연 ${DEEMED_RATE}% 가정)</div><div class="v">${money(ii)}</div><div class="s">회사 수익으로 잡혀 법인세가 늘어남</div></div>
+     <div class="kpi"><div class="k">이익잉여금</div><div class="v">${money(f.retained[L])}</div><div class="s">주식가치·승계 세금에 직접 영향</div></div>
+    </div>
+    <p>가지급금은 대표가 회사 돈을 가져가 아직 갚지 않은 금액입니다. 오래 두면 인정이자에 대한 세금이 매년 생기고, 정책자금·보증·인증 평가에서 감점 요인이 됩니다. 급여·상여, 배당, 퇴직금, 특허 등 무형자산 양도 같은 방법으로 정리할 수 있으며, 회사 상황에 맞는 조합을 찾는 것이 중요합니다.</p>
+   </div>
+   ${foot()}</section>`;
+
+  // ---------- 7. 90일 플랜 + 상담 ----------
+  h+=`<section class="page">${head('ACTION PLAN','90일 실행 계획과 다음 단계')}
+   <p>핵심 이슈와 인증 진단 결과를 바탕으로, 앞으로 90일 동안 할 일을 순서대로 정리했습니다.</p>
+   <div class="plan">${['1~30일 · 정리','31~60일 · 실행','61~90일 · 신청·점검'].map((t,i)=>`<div class="col"><h4>${t}</h4><ul>${C.plan[i].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+   <h3 class="t">한기평 무료 1:1 상담에서 해 드리는 것</h3>
+   <table class="r"><tr><th style="width:26%">분야</th><th>상담 내용</th></tr>
+    <tr><td><b>기업인증</b></td><td>벤처확인, 기업부설연구소, 이노비즈·메인비즈 준비 순서와 서류 점검</td></tr>
+    <tr><td><b>정책자금</b></td><td>제한 사유 점검, 자금 종류·시기 코칭, 사업계획 보완 방향 (신청은 기업이 직접)</td></tr>
+    <tr><td><b>기업가치·승계</b></td><td>비상장주식 평가, 지분 구조, 가지급금·이익잉여금 정리 방향</td></tr>
+    <tr><td><b>세무·노무 등</b></td><td>필요 시 제휴 세무사·노무사 등 전문가 연결</td></tr></table>
+   <div class="box navy" style="margin-top:12px">
+    <div style="font-size:15px;font-weight:800;color:#f2b632">상담 신청</div>
+    <div style="font-size:13px;margin-top:4px">${esc(D.consultant||'한국기업가치평가원')} · ${esc(D.consultantPhone||'1844-0285')}${D.consultantEmail?' · '+esc(D.consultantEmail):''}</div>
+    <div style="font-size:11px;color:#c9d4e8;margin-top:4px">리포트 번호(${repNo})를 말씀해 주시면 이 리포트를 바탕으로 바로 상담을 시작합니다. 리포트와 상담은 무료입니다.</div>
+   </div>
+   <h3 class="t">기준 자료와 유의사항</h3>
+   <ul class="small muted" style="margin:0;padding-left:16px">
+    <li>정책자금: 중소벤처기업부 「2026년도 중소기업 정책자금 융자계획 변경공고」(2026.11.24) 융자제한 기업 및 별표5 업종별 융자제한 부채비율</li>
+    <li>벤처확인: 벤처기업육성에 관한 특별법 제2조의2, 시행령 제2조의3, 「벤처기업확인요령」 별표1 업종별 연구개발투자비율, 벤처확인시스템 유형별 안내</li>
+    <li>기업부설연구소: 기업부설연구소등의 연구개발 지원에 관한 법률 시행령 제6조(2026.2.1 시행)</li>
+    <li>이노비즈·메인비즈: 각 제도 운영규정(2026.6.22 시행), 이노비즈넷·메인비즈넷 안내</li>
+    <li>기업가치: 상속세 및 증여세법상 비상장주식 보충적 평가방법을 간이 적용(당기순이익·자본총계 사용). 가지급금 인정이자율 ${DEEMED_RATE}%는 가정치</li>
+    <li>본 리포트는 제공된 자료 기준의 참고자료이며, 인증·자금의 승인이나 세금 결과를 보장하지 않습니다. 제도는 수시로 바뀌므로 신청 전 최신 공고를 확인해야 합니다.</li>
+   </ul>
+   ${foot()}</section>`;
+
+  $('#report').innerHTML = h;
+}
+function finComments(C,f){
+  const R=C.R, L=2, out=[];
+  const d=R[L].debt;
+  if(!isFinite(d)) out.push('안정성: 자본잠식 상태라 재무 구조 개선이 가장 시급합니다.');
+  else out.push(`안정성: 부채비율이 ${pct(R[0].debt)}에서 ${pct(d)}로 ${d<R[0].debt?'낮아져 개선되고':'높아져 부담이 커지고'} 있습니다. 업종 평균(${C.ind.avg}%)${d<=C.ind.avg?' 이하로 양호합니다.':' 보다 높아 차입 관리가 필요합니다.'}`);
+  out.push(`수익성: 영업이익률 ${pct(R[L].opm)}${R[L].opm>=5?'로 본업에서 꾸준히 이익을 내고 있습니다.':(R[L].opm>0?'로 흑자이지만 이익 폭이 작습니다.':'로 영업적자입니다. 원가·판관비 점검이 필요합니다.')} 이자보상배율은 ${isFinite(R[L].icr)?R[L].icr.toFixed(1)+'배':'이자 없음'}입니다.`);
+  if(C.cagr!==null) out.push(`성장성: 최근 2년 매출이 연평균 ${pct(C.cagr)} ${C.cagr>=0?'성장해 자금·보증 평가에서 유리한 요소입니다.':'감소해 회복 계획을 준비해야 합니다.'}`);
+  if(f.loanToCeo[L]>0) out.push(`주의: 가지급금이 ${money(f.loanToCeo[0])}에서 ${money(f.loanToCeo[L])}로 ${f.loanToCeo[L]>f.loanToCeo[0]?'늘었습니다.':'변했습니다.'} 정리 계획이 필요합니다.`);
+  return out;
+}
+function shortSum(c){
+  const m = {venture:{green:'수치 요건 충족',yellow:'혁신성장유형·연구소 준비',red:'신청 대상 아님',blue:'유효기간 관리'},
+    lab:{green:'설립 신고 가능',yellow:'전담부서부터 가능',red:'연구인력 필요',blue:'사후관리 점검'},
+    inno:{green:'자가진단 도전',yellow:'기술 근거 보강',red:'자격 미달·보류',blue:'연장 준비'},
+    main:{green:'자가진단 도전',yellow:'성과 근거 보강',red:'자격 미달·보류',blue:'연장 준비'},
+    fund:{green:'제한 사유 없음',yellow:'주의 항목 있음',red:'제한 사유 있음',blue:'-'}};
+  return (m[c.key]||{})[c.color]||'';
+}
+function roadmap(C){
+  const order={green:0,yellow:1,red:2,blue:3};
+  const items=[{name:'기업부설연구소',c:C.lab},{name:'벤처기업확인',c:C.ven},{name:'이노비즈',c:C.inno},{name:'메인비즈',c:C.main}];
+  // 연구소가 벤처 연구개발유형의 전제이므로 연구소 우선
+  return items.sort((a,b)=>order[a.c.color]-order[b.c.color]).map(x=>({name:x.name,color:x.c.color,next:x.c.actions[0]||(x.c.color==='blue'?'유효기간·사후관리 점검':'요건 충족 시점에 재진단')}));
+}
+function hash(s){ let h=0; for(const ch of String(s)) h=(h*31+ch.charCodeAt(0))|0; return h; }
+
+/* ============ editor ============ */
+const BASIC = [
+ ['company','기업명'],['bizno','사업자등록번호'],['ceo','대표자명'],['founded','설립일','date'],['industryName','업종(주요 제품)'],
+ ['ksic','업종 분류(정책자금 기준)','ind'],['rndCat','업종 분류(벤처 R&D 기준)','rnd'],['size','기업 규모','size'],['employees','상시근로자 수(명)','number'],
+ ['shares','발행주식총수(주)','number'],['par','1주 액면가(원)','number'],['realEstateHeavy','부동산 비중 50% 이상 법인','check']
+];
+const CERT = [
+ ['lab','연구조직','lab'],['researchers','연구전담요원 가능 인원(명)','number'],['patents','특허·출원 건수','number'],['ventureInvest','적격 투자 유치액(천원)','number'],
+ ['hasVenture','벤처확인 보유','check'],['hasInno','이노비즈 보유','check'],['hasMain','메인비즈 보유','check'],
+ ['taxArrears','국세·지방세 체납 있음','check'],['loanDelinq','금융 연체 등 신용정보 있음','check'],['policyCount5y','최근 5년 정책자금 이용 횟수','number'],['interest','관심 분야']
+];
+const META = [['isSample','SAMPLE 표시(가상 기업)','check'],['issueDate','발행일(비우면 오늘)','date'],['reportNo','리포트 번호(비우면 자동)'],['consultant','상담 담당'],['consultantPhone','담당 연락처'],['consultantEmail','담당 이메일']];
+function field([k,lb,type]){
+  const v=D[k];
+  if(type==='check') return `<label class="fld"><span>${lb}</span><input type="checkbox" data-k="${k}" ${v?'checked':''}></label>`;
+  if(type==='ind') return `<label class="fld"><span>${lb}</span><select data-k="${k}">${IND.map(x=>`<option value="${x.code}" ${x.code===v?'selected':''}>${x.code} ${x.name}</option>`).join('')}</select></label>`;
+  if(type==='rnd') return `<label class="fld"><span>${lb}</span><select data-k="${k}">${RND.map(x=>`<option ${x.name===v?'selected':''}>${x.name}</option>`).join('')}</select></label>`;
+  if(type==='size') return `<label class="fld"><span>${lb}</span><select data-k="${k}">${['소기업','중기업','중견기업'].map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select></label>`;
+  if(type==='lab') return `<label class="fld"><span>${lb}</span><select data-k="${k}">${['없음','연구개발전담부서','기업부설연구소'].map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select></label>`;
+  return `<label class="fld"><span>${lb}</span><input type="${type==='number'?'text':(type||'text')}" data-k="${k}" data-num="${type==='number'?1:''}" value="${esc(type==='number'?Number(v||0).toLocaleString():v)}"></label>`;
+}
+function buildEditor(){
+  let h=`<h3>기본 정보</h3>${BASIC.map(field).join('')}
+  <h3>재무제표 (단위: 천원)</h3><div class="hint">표준재무제표증명 또는 크레탑 기업종합보고서 수치를 그대로 옮겨 적으세요. 연구개발비는 경상연구개발비+개발비, 가지급금은 대표이사 대여금(주임종단기대여금)입니다.</div>
+  <table class="yr"><tr><th></th>${D.years.map((y,i)=>`<th><input data-year="${i}" value="${esc(y)}" style="text-align:center"></th>`).join('')}</tr>
+  ${FIN.map(([k,lb])=>`<tr><td>${lb}</td>${[0,1,2].map(i=>`<td><input data-f="${k}" data-i="${i}" value="${Number(D.fin[k][i]||0).toLocaleString()}"></td>`).join('')}</tr>`).join('')}</table>
+  <h3>인증·자금 관련</h3>${CERT.map(field).join('')}
+  <h3>주주 (한 줄에 이름,관계,주식수)</h3><label class="fld"><textarea data-k="shareholders">${esc(D.shareholders)}</textarea></label>
+  <h3>발행 정보</h3>${META.map(field).join('')}
+  <div class="hint"><b>입력한 기업 자료는 서버로 보내지 않고 이 브라우저에만 저장됩니다.</b> 공용 PC에서는 작업 후 '새로 작성'으로 지워 주세요. 다른 PC에서 이어 하려면 '입력값 저장(JSON)'을 쓰세요.</div>`;
+  $('#editor').innerHTML=h;
+  $('#editor').oninput = $('#editor').onchange = e=>{
+    const t=e.target;
+    if(t.dataset.f){ D.fin[t.dataset.f][+t.dataset.i]=num(t.value); }
+    else if(t.dataset.year!==undefined){ D.years[+t.dataset.year]=t.value; }
+    else if(t.dataset.k){ const k=t.dataset.k; D[k]= t.type==='checkbox'?t.checked:(t.dataset.num?num(t.value):t.value); }
+    save(); render();
+  };
+}
+function save(){ try{ localStorage.setItem('keveReport',JSON.stringify(D)); }catch(e){} }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function loadSample(){ D=clone(SAMPLE); buildEditor(); render(); save(); }
+function newBlank(){ if(!confirm('입력값을 모두 지우고 새로 작성할까요?')) return; const b=clone(SAMPLE); for(const k in b.fin) b.fin[k]=[0,0,0];
+  Object.assign(b,{isSample:false, company:'',bizno:'',ceo:'',industryName:'',employees:0,researchers:0,patents:0,ventureInvest:0,shareholders:'',interest:'',policyCount5y:0,shares:10000,par:5000});
+  const y=new Date().getFullYear(); b.years=[String(y-3),String(y-2),String(y-1)]; b.fin.revenue=[1,1,1]; b.fin.equity=[1,1,1]; D=b; buildEditor(); render(); save(); }
+function exportJSON(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'})); a.download=(D.company||'진단')+'_입력값.json'; a.click(); }
+function importJSON(inp){ const r=new FileReader(); r.onload=()=>{ try{ const j=JSON.parse(r.result); D=Object.assign(clone(SAMPLE),j); D.isSample=!!j.isSample; buildEditor(); render(); save(); }catch(e){ alert('JSON 파일을 읽지 못했습니다.'); } }; r.readAsText(inp.files[0],'utf-8'); }
+
+(function init(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('print')) document.body.classList.add('print');
+  let fromHash=null;
+  if(location.hash.startsWith('#d=')){ try{ fromHash=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3))))); }catch(e){} }
+  if(fromHash){ D=Object.assign(clone(SAMPLE),fromHash); D.isSample=!!fromHash.isSample; }
+  else if(q.get('sample')) D=clone(SAMPLE);
+  else { try{ D=JSON.parse(localStorage.getItem('keveReport')); }catch(e){} if(!D) D=clone(SAMPLE); }
+  buildEditor(); render();
+})();
+</script>
+</body>
+</html>
