@@ -44,6 +44,7 @@ import { PortalInitializationGate } from '@/components/portal-initialization-gat
 import { PortalDialog } from '@/components/portal-dialog';
 import { DialogClose } from '@/components/ui/dialog';
 import { PortalNavigationButton } from '@/components/portal-navigation';
+import { DiagnosisReportLink } from '@/components/diagnosis-report-link';
 import { PortalCaseSearchForm } from '@/components/portal-case-search-form';
 import { DeferredPanel } from '@/components/deferred-panel';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
@@ -4282,7 +4283,7 @@ export default function Home() {
 
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[244px] flex-col bg-[#112f50] text-white lg:flex">
         <div className="flex h-[76px] items-center gap-3 border-b border-white/10 px-5"><BrandMark /><div><p className="text-[11px] font-semibold tracking-[0.18em] text-blue-200">KEVE</p><p className="text-[15px] font-bold tracking-tight">한기평 파트너 허브</p></div></div>
-        <nav aria-label="주요 메뉴" className="flex-1 space-y-1 overflow-y-auto p-4">{availableNavItems.map(navButton)}</nav>
+        <nav aria-label="주요 메뉴" className="flex-1 space-y-1 overflow-y-auto p-4">{availableNavItems.map(navButton)}<DiagnosisReportLink /></nav>
         <div className="m-4 min-h-24 rounded-xl border border-white/10 bg-white/5 p-4"><p className="text-xs text-blue-200">{isAdmin ? '대표 관리자' : currentMember ? partnerTypeOf(currentMember) : '파트너'}</p><p className="mt-1 text-sm font-semibold">{accountDisplayName}</p><p className="mt-2 flex items-center gap-1 text-xs text-blue-100/80"><ShieldCheck className="size-3.5" aria-hidden="true" /> {currentUser.authMethod === 'password' ? '이메일 로그인 확인' : 'ChatGPT 로그인 확인'}</p>{currentUser.authMethod === 'password' && <PartnerSignout disabled={dataStatus !== 'saved' || applicationPending || applicationDirty || fileRecoveryBusy} />}</div>
       </aside>
 
@@ -4303,7 +4304,7 @@ export default function Home() {
           </div>
           <SheetDescription id="mobile-navigation-description" className="sr-only">기업 진행을 검색하거나 이동할 업무 메뉴를 선택합니다.</SheetDescription>
           <PortalCaseSearchForm className="mb-4 block" inputId="mobile-case-search" items={cases} value={globalSearch} onChange={setGlobalSearch} onSubmit={submitGlobalSearch} />
-          <nav aria-label="모바일 메뉴" className="space-y-2">{availableNavItems.map(navButton)}</nav>
+          <nav aria-label="모바일 메뉴" className="space-y-2">{availableNavItems.map(navButton)}<DiagnosisReportLink /></nav>
           <div className="mt-5 flex min-h-12 w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-semibold"><span>{accountDisplayName}</span><ShieldCheck className="size-4" aria-hidden="true" /></div>
           {currentUser.authMethod === 'password' && <PartnerSignout disabled={dataStatus !== 'saved' || applicationPending || applicationDirty || fileRecoveryBusy} />}
         </SheetContent>
